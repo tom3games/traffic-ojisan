@@ -229,6 +229,9 @@
   #gameover button:active{transform:translateY(2px);box-shadow:0 2px 0 #a06c10;}
   #gameover .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
   #gameover .actions button{margin-top:18px;}
+  #gameover button.homeIcon{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));margin:0;width:44px;height:44px;padding:0;display:grid;place-items:center;z-index:11;}
+  #gameover .actions button.homeIcon{margin-top:0;}
+  #gameover .homeIcon svg{width:24px;height:24px;}
   #gameover .shareBtn{background:#2a7ed8;color:#fff;border-color:#1a4a7a !important;box-shadow:0 4px 0 #1a4a7a !important;}
   #gameover .shareBtn:active{box-shadow:0 2px 0 #1a4a7a !important;}
   /* iPhone アプリ版へのボタン（app.js）。黄色の主ボタンより控えめな黒地・黄色の縁 */
@@ -583,7 +586,7 @@
   <img id="shareCard" class="shareCard" alt=""/>
   <div class="actions">
     <button id="goShare" class="shareBtn">シェア</button>
-    <button id="goHome">ホームへ</button>
+    <button id="goHome" class="homeIcon" aria-label="タイトルへ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter"/></svg></button>
   </div>
 </div>
 <script>
