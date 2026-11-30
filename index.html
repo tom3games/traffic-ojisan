@@ -229,6 +229,11 @@
   #gameover button:active{transform:translateY(2px);box-shadow:0 2px 0 #a06c10;}
   #gameover .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
   #gameover .actions button{margin-top:18px;}
+  #gameover .actions{flex-direction:column;flex-wrap:nowrap;align-items:center;gap:0;}
+  #gameover .arow{display:flex;gap:10px;align-items:stretch;}
+  #gameover .actions .againBtn{min-width:180px;font-size:20px;padding:14px 28px;}
+  #gameover .actions .xSq{flex:none;width:56px;margin-top:18px;display:grid;place-items:center;background:#000;color:#fff;border:3px solid #444;box-shadow:0 4px 0 #333;text-decoration:none;cursor:pointer;}
+  #gameover .actions .xSq svg{width:44%;height:44%;fill:currentColor;}
   #gameover button.homeIcon{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));margin:0;width:44px;height:44px;padding:0;display:grid;place-items:center;z-index:11;}
   #gameover .actions button.homeIcon{margin-top:0;}
   #gameover .homeIcon svg{width:24px;height:24px;}
@@ -590,7 +595,7 @@
   <p class="small" id="goBest"></p>
   <img id="shareCard" class="shareCard" alt=""/>
   <div class="actions">
-    <button id="goShare" class="shareBtn">シェア</button>
+    <div class="arow"><button id="goAgain" class="againBtn">もう一回</button><a id="goShare" class="xSq" target="_blank" rel="noopener" aria-label="Xでポスト"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></div>
     <button id="goHome" class="homeIcon" aria-label="タイトルへ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter"/></svg></button>
   </div>
 </div>
@@ -3033,6 +3038,7 @@ function endGame(){
   // シェア用にOGPキャンバスは生成しておくが、画面には表示せずバナー広告に置き換える
   state._lastShareCanvas = makeShareCanvas(state._lastShare);
   shareCardEl.style.display = 'none';
+  setShareLink();
   gameoverEl.classList.remove('hidden');
   if(window.TM) TM.end(state.score, false);
 }
@@ -3113,33 +3119,16 @@ function roundRectPath(x, rx, ry, w, h, rad){
   x.lineTo(rx, ry+rad); x.quadraticCurveTo(rx, ry, rx+rad, ry);
   x.closePath();
 }
-async function shareScore(){
+function setShareLink(){
   const data = state._lastShare;
   if(!data) return;
-  const can = state._lastShareCanvas || makeShareCanvas(data);
   const text = data.isNewBest
     ? `トラフィックおじさんでハイスコアこうしん！スコア ${data.score}（Lv.${data.level} / 最大コンボ ${data.maxCombo}）`
     : `トラフィックおじさんでスコア ${data.score}！ Lv.${data.level} まで生き残った（最大コンボ ${data.maxCombo}）`;
-  // Blob 取得
-  const blob = await new Promise(res => can.toBlob(res, 'image/png'));
-  const file = blob ? new File([blob], 'traffic-ojisan.png', {type:'image/png'}) : null;
-  try{
-    if(file && navigator.canShare && navigator.canShare({files:[file]})){
-      await navigator.share({files:[file], text, url: SHARE_URL, title: 'トラフィックおじさん'});
-      return;
-    }
-    if(navigator.share){
-      await navigator.share({text, url: SHARE_URL, title: 'トラフィックおじさん'});
-      return;
-    }
-  }catch(e){
-    if(e && e.name === 'AbortError') return;
-  }
-  // フォールバック: X 投稿（PC など）
-  const tw = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(SHARE_URL)}`;
-  window.open(tw, '_blank', 'noopener');
+  goShareBtn.href = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(SHARE_URL)}`;
 }
-goShareBtn.addEventListener('click', shareScore);
+goShareBtn.addEventListener('click', () => { if(window.TM) TM.share('x'); });
+document.getElementById('goAgain').addEventListener('click', () => { sfx.tap(); startGame(); });
 
 // デイリーログイン
 function checkDailyBonus(){
@@ -3349,8 +3338,8 @@ window.__toReady = true;
 })();
 </script>
 <script src="tm.js?v=2" data-game="traffic-ojisan"></script>
-<script src="support.js?v=4" data-again="goHome" data-ja="缶コーヒー" data-en="a can of coffee"></script>
-<script src="app.js?v=1" data-url="https://apps.apple.com/jp/app/id6787802085" data-again="goHome"></script>
+<script src="support.js?v=5" data-again="goAgain" data-ja="缶コーヒー" data-en="a can of coffee"></script>
+<script src="app.js?v=1" data-url="https://apps.apple.com/jp/app/id6787802085" data-again="goAgain"></script>
 <script>(function(){var q=document.getElementById("qHow");if(!q)return;q.addEventListener("click",function(){var m=document.querySelector('.mItem[data-action="howto"]');if(m)m.click()})})()</script>
 </body>
 </html>
