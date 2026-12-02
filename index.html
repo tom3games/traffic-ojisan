@@ -26,6 +26,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=4">
 <!-- ピクセルフォント（アプリ同梱・オフライン対応） -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="preload" href="DotGothic16.ttf" as="font" type="font/ttf" crossorigin>
 <style>
   @font-face{
@@ -36,7 +38,7 @@
     font-display:swap;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
-  html,body{margin:0;padding:0;height:100%;background:#222;overflow:hidden;font-family:'DotGothic16','Press Start 2P',"Hiragino Kaku Gothic ProN",monospace;color:#fff;letter-spacing:0.02em;}
+  html,body{margin:0;padding:0;height:100%;background:#222;overflow:hidden;font-family:'DotGothic16','Press Start 2P',"Gothic A1","Hiragino Kaku Gothic ProN","Apple SD Gothic Neo",monospace;color:#fff;letter-spacing:0.02em;}
   #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;}
   canvas{background:#000;touch-action:none;display:block;box-shadow:0 0 24px rgba(0,0,0,.6);}
   .hidden{display:none !important;}
@@ -57,6 +59,15 @@
            font-weight:bold;cursor:pointer;z-index:21;line-height:1;
            border:2px solid #ffd24a;}
   #menuBtn:active{transform:translateY(1px);}
+  /* 言語は押すと一覧から選ぶ（2026-12-02。日本語 / 한국어 の2つ。英語版は無い） */
+  #bLang{position:absolute;top:8px;left:8px;height:42px;padding:0 12px;border-radius:0;background:rgba(40,40,55,.92);color:#ffd24a;font-size:15px;font-weight:bold;cursor:pointer;z-index:21;border:2px solid #ffd24a;font-family:inherit;display:flex;align-items:center}
+  #bLang::after{content:'';margin-left:6px;border:4px solid transparent;border-top:5px solid currentColor;border-bottom:0}
+  #langMenu{position:fixed;top:54px;left:8px;z-index:60;display:flex;flex-direction:column;min-width:132px;background:rgba(20,20,28,.98);border:2px solid #ffd24a;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  #langMenu button{height:44px;padding:0 16px;text-align:left;font-weight:bold;font-size:15px;color:#fff;background:none;border:0;font-family:inherit;cursor:pointer}
+  #langMenu button+button{border-top:1px solid rgba(255,210,74,.3)}
+  #langMenu button[aria-checked="true"]{color:#ffd24a;background:rgba(255,210,74,.14)}
+  #langMenu button[aria-checked="true"]::before{content:'';display:inline-block;width:6px;height:6px;margin:0 10px 2px -6px;border-radius:50%;background:#ffd24a}
+  html[lang=ko] body{word-break:keep-all}
   #menuPop{position:absolute;top:54px;right:8px;background:rgba(20,20,28,.97);
            border:2px solid #ffd24a;border-radius:0;padding:6px;z-index:21;
            display:flex;flex-direction:column;gap:2px;min-width:160px;
@@ -281,6 +292,7 @@
 </script>
 </head>
 <body>
+<script src="ko.js?v=1"></script>
 <!-- SVG アイコン スプライト -->
 <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
   <defs>
@@ -426,6 +438,8 @@
 
 <!-- ホーム画面 -->
 <div id="home">
+  <button id="bLang" aria-label="Language" aria-haspopup="true" aria-expanded="false">JA</button>
+  <div id="langMenu" role="menu" hidden><button type="button" role="menuitemradio" data-l="ja">日本語</button><button type="button" role="menuitemradio" data-l="ko">한국어</button></div>
   <button id="menuBtn" aria-label="メニュー">≡</button>
   <div id="menuPop" class="hidden">
     <button class="mItem" data-action="howto"><span>あそびかた</span></button>
@@ -2055,7 +2069,7 @@ function placeBomb(bomb, zoneKey){
       const u = state.activeUncle;
       if(u && u.cheers && u.cheers.length){
         const cry = u.cheers[Math.floor(Math.random()*u.cheers.length)];
-        state.scoreFloaters.push({x: bomb.x, y: bomb.y - 28, val: cry, mul: mul, life: 1100, max: 1100, noPrefix: true});
+        state.scoreFloaters.push({x: bomb.x, y: bomb.y - 28, val: TO.tr(cry), mul: mul, life: 1100, max: 1100, noPrefix: true});
       }
     } else {
       sfx.place(state.combo);
@@ -2105,7 +2119,7 @@ function useItem(){
     spawnParticles(W*0.5, H*0.5, '#ffffff', 10);
     state.flash = 0.35;
     state.flashColor = '#c89aff';
-    state.scoreFloaters.push({x: W/2, y: H/2 - 8, val: 'スロウ！', mul: 5, life: 1000, max: 1000, noPrefix: true});
+    state.scoreFloaters.push({x: W/2, y: H/2 - 8, val: TO.tr('スロウ！'), mul: 5, life: 1000, max: 1000, noPrefix: true});
     return;
   }
   // クラクション（horn / 既定）：場上の未仕分けの車を全部除去
@@ -2157,7 +2171,7 @@ function onDown(e){
         coinsValEl.textContent = save.coins;
         spawnParticles(b.x, b.y, '#ffd24a', 28);
         spawnParticles(b.x, b.y, '#fff8c8', 12);
-        state.scoreFloaters.push({x:b.x, y:b.y-10, val: reward+'コイン', mul:5, life:1100, max:1100});
+        state.scoreFloaters.push({x:b.x, y:b.y-10, val: TO.tr(reward+'コイン'), mul:5, life:1100, max:1100});
         state.flash = 0.35; state.flashColor = '#ffd24a';
         sfx.daily();
         b._dead = true;
@@ -2350,10 +2364,10 @@ function drawSortZone(zone, baseDark, baseLight, edgeBright, edgeShadow, label, 
   ctx.fillRect(sx+signW, sy+signH/2-1, 2, 2);
   // ラベル文字
   ctx.fillStyle = '#fff';
-  ctx.font = 'bold 16px "DotGothic16", monospace';
+  ctx.font = 'bold 16px "DotGothic16", "Gothic A1", "Apple SD Gothic Neo", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(label, cx, sy + signH/2 + 1);
+  ctx.fillText(TO.tr(label), cx, sy + signH/2 + 1);
   ctx.textBaseline = 'alphabetic';
 
   // 8) ハイライト（マッチドラッグ中はパルスする外周）
@@ -2453,7 +2467,7 @@ function drawHud(){
   // SCORE（左）
   const overBest = state.score > save.best;
   ctx.fillStyle = overBest ? '#ffd24a' : '#fff';
-  ctx.font = 'bold 17px "DotGothic16", monospace';
+  ctx.font = 'bold 17px "DotGothic16", "Gothic A1", "Apple SD Gothic Neo", monospace';
   ctx.textAlign = 'left';
   ctx.fillText(`SCORE ${state.score}`, 10, 22);
   // BEST（中央）
@@ -2595,13 +2609,13 @@ function drawItem(){
   }
   ctx.imageSmoothingEnabled = prevSmooth;
   ctx.fillStyle = '#fff';
-  ctx.font = 'bold 15px "DotGothic16", monospace';
+  ctx.font = 'bold 15px "DotGothic16", "Gothic A1", "Apple SD Gothic Neo", monospace';
   ctx.textAlign = 'right';
   ctx.fillText('×'+state.itemCount, x+s-5, y+s-5);
   ctx.fillStyle = labelColor;
-  ctx.font = 'bold 13px "DotGothic16", monospace';
+  ctx.font = 'bold 13px "DotGothic16", "Gothic A1", "Apple SD Gothic Neo", monospace';
   ctx.textAlign = 'center';
-  ctx.fillText(label, cx, y+10);
+  ctx.fillText(TO.tr(label), cx, y+10);
   ctx.restore();
 }
 
@@ -2644,7 +2658,7 @@ function drawScoreFloaters(){
     const a = Math.max(0, f.life / f.max);
     ctx.globalAlpha = a;
     ctx.fillStyle = f.mul >= 5 ? '#ff66cc' : f.mul >= 3 ? '#ffd24a' : f.mul >= 2 ? '#aaffaa' : '#ffffff';
-    ctx.font = 'bold ' + (16 + f.mul*2) + 'px "DotGothic16", monospace';
+    ctx.font = 'bold ' + (16 + f.mul*2) + 'px "DotGothic16", "Gothic A1", "Apple SD Gothic Neo", monospace';
     ctx.textAlign = 'center';
     ctx.lineWidth = 3;
     ctx.strokeStyle = '#000';
@@ -2694,7 +2708,7 @@ function drawSlowOverlay(){
     ctx.translate(W/2, HUD_H + 70);
     ctx.scale(sc, sc);
     ctx.globalAlpha = a;
-    ctx.font = 'bold 24px "DotGothic16", monospace';
+    ctx.font = 'bold 24px "DotGothic16", "Gothic A1", "Apple SD Gothic Neo", monospace';
     ctx.textAlign = 'center';
     ctx.lineWidth = 5;
     ctx.strokeStyle = '#3a1a4a';
@@ -2708,11 +2722,11 @@ function drawSlowOverlay(){
     ctx.fillStyle = 'rgba(150, 100, 220, '+ (0.06*fade) +')';
     ctx.fillRect(0,0,W,H);
     // 残り秒（右上、Lv の下）
-    ctx.font = 'bold 14px "DotGothic16", monospace';
+    ctx.font = 'bold 14px "DotGothic16", "Gothic A1", "Apple SD Gothic Neo", monospace';
     ctx.textAlign = 'right';
     ctx.lineWidth = 3;
     ctx.strokeStyle = '#3a1a4a';
-    const txt = `スロウ ${remain.toFixed(1)}s`;
+    const txt = TO.tr(`スロウ ${remain.toFixed(1)}s`);
     ctx.strokeText(txt, W-10, 38);
     ctx.fillStyle = '#c89aff';
     ctx.fillText(txt, W-10, 38);
@@ -2733,9 +2747,9 @@ function drawBonus(){
   roundRect(x-90, y-14, 180, 32, 14, false, true);
   // テキスト
   ctx.fillStyle = '#ffd24a';
-  ctx.font = 'bold 15px "DotGothic16", monospace';
+  ctx.font = 'bold 15px "DotGothic16", "Gothic A1", "Apple SD Gothic Neo", monospace';
   ctx.textAlign = 'center';
-  ctx.fillText(`★ボーナス！ +5コイン／個 ★`, x, y);
+  ctx.fillText(TO.tr(`★ボーナス！ +5コイン／個 ★`), x, y);
   // 残り時間バー
   ctx.fillStyle = '#ff6644';
   ctx.fillRect(x-80 + 160*(1-ratio)/2, y+7, 160*ratio, 4);
@@ -2756,7 +2770,7 @@ function drawCombo(){
   roundRect(x-58, y-12, 116, 28, 14, false, true);
   // テキスト
   ctx.fillStyle = tier;
-  ctx.font = 'bold 16px "DotGothic16", monospace';
+  ctx.font = 'bold 16px "DotGothic16", "Gothic A1", "Apple SD Gothic Neo", monospace';
   ctx.textAlign = 'center';
   ctx.fillText(`COMBO ×${mul} (${state.combo})`, x, y+3);
   // 残り時間バー
@@ -2980,7 +2994,7 @@ function endGame(){
     state.bombs.forEach(b => { if(b._exploded) b._dead = true; });
     state.angryFaces = [];
     state.combo = 0;
-    state.scoreFloaters.push({x: W/2, y: H/2 - 20, val: 'エアバッグ発動！', mul: 5, life: 1500, max: 1500, noPrefix: true});
+    state.scoreFloaters.push({x: W/2, y: H/2 - 20, val: TO.tr('エアバッグ発動！'), mul: 5, life: 1500, max: 1500, noPrefix: true});
     sfx.daily();
     return;
   }
@@ -3064,25 +3078,25 @@ function makeShareCanvas(data){
   }
   // タイトル
   x.fillStyle = '#ffd24a';
-  x.font = 'bold 44px "DotGothic16", monospace';
+  x.font = 'bold 44px "DotGothic16", "Gothic A1", "Apple SD Gothic Neo", monospace';
   x.textAlign = 'center';
-  x.fillText('トラフィックおじさん', SZ/2, 84);
+  x.fillText(TO.tr('トラフィックおじさん'), SZ/2, 84);
   x.fillStyle = '#aaa';
-  x.font = '20px "DotGothic16", monospace';
+  x.font = '20px "DotGothic16", "Gothic A1", "Apple SD Gothic Neo", monospace';
   x.fillText('Traffic Ojisan', SZ/2, 112);
   // SCORE ラベル
   x.fillStyle = '#fff';
-  x.font = '24px "DotGothic16", monospace';
+  x.font = '24px "DotGothic16", "Gothic A1", "Apple SD Gothic Neo", monospace';
   x.fillText('SCORE', SZ/2, 180);
   // 大スコア
   x.fillStyle = data.isNewBest ? '#ff8aa3' : '#ffd24a';
-  x.font = 'bold 132px "DotGothic16", monospace';
+  x.font = 'bold 132px "DotGothic16", "Gothic A1", "Apple SD Gothic Neo", monospace';
   x.fillText(String(data.score), SZ/2, 308);
   // ニューレコード
   if(data.isNewBest){
     x.fillStyle = '#ff66cc';
-    x.font = 'bold 26px "DotGothic16", monospace';
-    x.fillText('★ ハイスコアこうしん ★', SZ/2, 350);
+    x.font = 'bold 26px "DotGothic16", "Gothic A1", "Apple SD Gothic Neo", monospace';
+    x.fillText(TO.tr('★ ハイスコアこうしん ★'), SZ/2, 350);
   }
   // 車2台（赤・青）
   drawShareCar(x, SZ/2 - 130, 480, 'black');
@@ -3091,9 +3105,9 @@ function makeShareCanvas(data){
   x.fillStyle = 'rgba(255,255,255,.10)';
   roundRectPath(x, 60, 580, SZ-120, 60, 14); x.fill();
   x.fillStyle = '#fff';
-  x.font = 'bold 22px "DotGothic16", monospace';
+  x.font = 'bold 22px "DotGothic16", "Gothic A1", "Apple SD Gothic Neo", monospace';
   x.textAlign = 'center';
-  x.fillText(`Lv.${data.level}    さいこう ${data.best}    最大コンボ ${data.maxCombo}`, SZ/2, 618);
+  x.fillText(TO.lang === 'ko' ? `Lv.${data.level}    최고 ${data.best}    최대 콤보 ${data.maxCombo}` : `Lv.${data.level}    さいこう ${data.best}    最大コンボ ${data.maxCombo}`, SZ/2, 618);
   return c;
 }
 function drawShareCar(x, cx, cy, type){
@@ -3122,7 +3136,9 @@ function roundRectPath(x, rx, ry, w, h, rad){
 function setShareLink(){
   const data = state._lastShare;
   if(!data) return;
-  const text = data.isNewBest
+  const text = TO.lang === 'ko'
+    ? (data.isNewBest ? `교통정리 아저씨에서 최고 기록 갱신! 점수 ${data.score} (Lv.${data.level} / 최대 콤보 ${data.maxCombo})` : `교통정리 아저씨에서 점수 ${data.score}! Lv.${data.level}까지 살아남았다 (최대 콤보 ${data.maxCombo})`)
+    : data.isNewBest
     ? `トラフィックおじさんでハイスコアこうしん！スコア ${data.score}（Lv.${data.level} / 最大コンボ ${data.maxCombo}）`
     : `トラフィックおじさんでスコア ${data.score}！ Lv.${data.level} まで生き残った（最大コンボ ${data.maxCombo}）`;
   goShareBtn.href = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(SHARE_URL)}`;
@@ -3334,12 +3350,13 @@ if(dailyInfo) showDailyModal(dailyInfo);
 requestAnimationFrame(loop);
 window.__jsUp = true;
 window.__toReady = true;
+window.__toDbg = { get state(){ return state }, endGame, startGame };   // 検査用（verify-ko.mjs）
 
 })();
 </script>
 <script src="tm.js?v=2" data-game="traffic-ojisan"></script>
-<script src="support.js?v=5" data-again="goAgain" data-ja="缶コーヒー" data-en="a can of coffee"></script>
-<script src="app.js?v=1" data-url="https://apps.apple.com/jp/app/id6787802085" data-again="goAgain"></script>
+<script src="support.js?v=6" data-again="goAgain" data-ja="缶コーヒー" data-en="a can of coffee" data-ko="캔 커피"></script>
+<script src="app.js?v=2" data-url="https://apps.apple.com/jp/app/id6787802085" data-again="goAgain"></script>
 <script>(function(){var q=document.getElementById("qHow");if(!q)return;q.addEventListener("click",function(){var m=document.querySelector('.mItem[data-action="howto"]');if(m)m.click()})})()</script>
 </body>
 </html>
