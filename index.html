@@ -52,7 +52,14 @@
           linear-gradient(180deg,rgba(20,20,38,.45) 0%,rgba(20,20,38,.10) 30%,rgba(20,20,38,.70) 100%),
           url('bg-home.webp') center bottom / cover no-repeat,
           #1a1a26;
-        z-index:10;padding:18px 16px;overflow-y:auto;}
+        z-index:10;padding:18px 16px;overflow:hidden;}
+  /* 広告の枠（横丁が #adDock に足す）は動かさず、中身だけ上の箱の中でスクロールする */
+  #homeScroll{flex:1 1 auto;min-height:0;width:100%;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;align-items:center;}
+  #adDock{flex:none;width:100%;display:flex;flex-direction:column;align-items:center;}
+  #langMenu[hidden]{display:none!important}
+  /* 背の低い画面: 広告の場所のため、いまのおじさんの札を畳み、上の余白を詰める */
+  @media (max-height:700px){#home .currentUncle,#home .tabContent[data-tab=main]>p.small{display:none!important}#home h1{margin:2px 0 6px!important}#home .stats{margin:4px 0 6px!important}#home .tabs{margin:4px 0 8px!important}#home .carryBox{margin:4px 0!important}}
+  @media (max-height:720px){#tmStartAd{margin-top:26px!important;margin-bottom:12px!important}}
   /* ハンバーガーメニュー */
   #menuBtn{position:absolute;top:8px;right:8px;width:42px;height:42px;border:none;
            border-radius:0;background:rgba(40,40,55,.92);color:#ffd24a;font-size:22px;
@@ -262,6 +269,8 @@
   html.inapp-x #howto, html.inapp-x #credit{padding-bottom:calc(18px + var(--inapp-bot,0px));}
   html.inapp-x #daily{padding-bottom:var(--inapp-bot,0px);}
   html.inapp-x #gameover{padding-bottom:calc(24px + var(--inapp-bot,0px));}
+  /* 背の低い画面: 広告（結果画面の下に入る）の場所のため、結果の上下の余白を詰める */
+  @media (max-height:700px){#gameover{padding-top:12px;padding-bottom:12px}html.inapp-x #gameover{padding-bottom:calc(12px + var(--inapp-bot,0px))}#gameover h2{font-size:26px;margin:0 0 2px}#gameover p{margin:2px 0}#gameover .big{font-size:32px;margin:0}#gameover .gain{font-size:14px;margin:2px 0}#gameover .actions button:not(.homeIcon),#gameover .actions .xSq{margin-top:8px}#gameover #tmApp{margin-top:8px}}
   .startRow{display:flex;gap:10px;align-items:center;justify-content:center;width:100%}
   .startRow #startBtn{flex:1;min-width:0}
   #qHow{flex:0 0 52px;width:52px;height:52px;border-radius:50%;border:3px solid currentColor;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
@@ -447,6 +456,7 @@
     <button class="mItem" data-action="sfx"><span>こうかおん</span><span class="toggleVal on" id="sfxToggleVal">ON</span></button>
     <button class="mItem" data-action="credit"><span>クレジット</span></button>
   </div>
+  <div id="homeScroll">
   <h1>トラフィックおじさん</h1>
   <div class="stats">
     <div class="pill"><svg class="ic"><use href="#ic-trophy"/></svg> さいこう <b id="bestVal">0</b></div>
@@ -544,6 +554,8 @@
       <div id="hireList"></div>
     </div>
   </div>
+  </div>
+  <div id="adDock"></div>
 </div>
 
 <!-- デイリーログイン -->
